@@ -173,3 +173,6 @@ h1,h2,h3{font-family:var(--hf);line-height:1.1;margin:0}
 [data-skin=pc] .rhead h2,[data-skin=pc] .rhead p{color:#39ff7a}
 [data-skin=wizard] .sky-wiz+.pad .hello{letter-spacing:.01em}
 .done svg{max-width:80%;height:auto}
+.lname{white-space:nowrap;line-height:1}
+.lname small{font-size:.78em}
+@media(max-width:380px){.logo{font-size:16px}.langs button{padding:6px 7px}}
