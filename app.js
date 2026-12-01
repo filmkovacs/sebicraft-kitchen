@@ -1,7 +1,8 @@
 // SebiCraft Kitchen – működés
 (function(){
 'use strict';
-const {spr,S,IC,SKINS,scene}=window.ART;
+const {spr,S,IC,SKINS,ic,vscene:scene,hero}=window.ART;
+const SKI={block:'block',wizard:'hat',scooter:'scoot',motor:'bolt',pc:'lap'};
 const ING=window.ING, BASE=window.R;
 const PFX='sebicraft:';
 const LS={get(k,d){try{const v=localStorage.getItem(PFX+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v))}catch(e){}}};
@@ -131,22 +132,22 @@ const QUOTES=[["A legjobb szakács is elrontotta egyszer a palacsintát.","Even 
 ["Fontos szabály: a sütő forró. Tényleg.","Important rule: the oven is hot. Really.","Regola importante: il forno è caldo. Davvero."]];
 const U={g:['g','g','g'],ml:['ml','ml','ml'],db:['db','',''],ek:['ek',['tbsp','tbsp'],['cucchiaio','cucchiai']],tk:['tk',['tsp','tsp'],['cucchiaino','cucchiaini']],cs:['csipet',['pinch','pinches'],['pizzico','pizzichi']],gerezd:['gerezd',['clove','cloves'],['spicchio','spicchi']],szelet:['szelet',['slice','slices'],['fetta','fette']],csomag:['csomag',['pack','packs'],['confezione','confezioni']],iz:['','','']};
 const BADGES=[
- ["first",S.STAR,["Első főzés","First cook","Primo piatto"],["Főzz meg egy receptet.","Cook one recipe.","Cucina una ricetta."],s=>s.hist.length>=1],
- ["five",S.TROPHY,["Ötös fogat","High five","Batti cinque"],["Főzz 5 receptet.","Cook 5 recipes.","Cucina 5 ricette."],s=>s.hist.length>=5],
- ["ten",S.TROPHY,["Tízes csapat","Perfect ten","Dieci e lode"],["Főzz 10 receptet.","Cook 10 recipes.","Cucina 10 ricette."],s=>s.hist.length>=10],
- ["twenty",S.TROPHY,["Konyhai legenda","Kitchen legend","Leggenda in cucina"],["Főzz 25 receptet.","Cook 25 recipes.","Cucina 25 ricette."],s=>s.hist.length>=25],
- ["suti",IC.suti,["Első süti","First bake","Primo dolce"],["Süss valamit a sütik közül.","Bake something sweet.","Prepara un dolce."],s=>s.catN('suti')>=1],
- ["reggeli",IC.reggeli,["Reggeli bajnok","Breakfast champ","Campione della colazione"],["Készíts 3 reggelit.","Make 3 breakfasts.","Prepara 3 colazioni."],s=>s.catN('reggeli')>=3],
- ["pasta",IC.pasta,["Tésztamester","Pasta master","Maestro della pasta"],["Főzz 3 tésztát.","Cook 3 pasta dishes.","Cucina 3 primi di pasta."],s=>s.catN('pasta')>=3],
- ["csirke",IC.csirke,["Csirkeszelídítő","Chicken tamer","Domatore di polli"],["Főzz 3 csirkés ételt.","Cook 3 chicken dishes.","Cucina 3 piatti di pollo."],s=>s.catN('csirke')>=3],
- ["fozelek",IC.fozelek,["Zöld erő","Green power","Forza verde"],["Főzz egy főzeléket vagy levest.","Cook a veggie stew or soup.","Cucina una zuppa o verdure."],s=>s.catN('fozelek')>=1],
- ["vilag",IC.vilag,["Világutazó","World traveller","Giramondo"],["Főzz 3 ételt a világ konyhájából.","Cook 3 world dishes.","Cucina 3 piatti dal mondo."],s=>s.catN('vilag')>=3],
- ["street",IC.street,["Burgerépítő","Burger builder","Costruttore di burger"],["Készíts 2 burgert vagy gyrost.","Make 2 burgers or gyros.","Prepara 2 burger o gyros."],s=>s.catN('street')>=2],
- ["allcat",S.BLOCK,["Teljes térkép","Full map","Mappa completa"],["Főzz mind a 7 kategóriából.","Cook from all 7 categories.","Cucina da tutte e 7 le categorie."],s=>CATS.every(c=>s.catN(c[0])>=1)],
- ["secret",S.LOCK,["Titokfeltáró","Secret finder","Cercatore di segreti"],["Főzz meg egy titkos heti receptet.","Cook a secret weekly recipe.","Cucina una ricetta segreta."],s=>s.hist.some(id=>{const r=byId(id);return r&&r.w})],
- ["lang",S.WAND,["Háromnyelvű","Trilingual","Trilingue"],["Használd az appot mindhárom nyelven.","Use the app in all three languages.","Usa l'app in tutte e tre le lingue."],s=>s.langs.length>=3],
- ["skins",S.SCOOT,["Világjáró","World hopper","Saltamondi"],["Próbáld ki mind az 5 világot.","Try all 5 worlds.","Prova tutti e 5 i mondi."],s=>s.skins.length>=5],
- ["own",S.PLUS,["Feltaláló","Inventor","Inventore"],["Írd meg az első saját receptedet.","Write your first own recipe.","Scrivi la tua prima ricetta."],s=>s.own.length>=1]];
+ ["first",'star',["Első főzés","First cook","Primo piatto"],["Főzz meg egy receptet.","Cook one recipe.","Cucina una ricetta."],s=>s.hist.length>=1],
+ ["five",'trophy',["Ötös fogat","High five","Batti cinque"],["Főzz 5 receptet.","Cook 5 recipes.","Cucina 5 ricette."],s=>s.hist.length>=5],
+ ["ten",'trophy',["Tízes csapat","Perfect ten","Dieci e lode"],["Főzz 10 receptet.","Cook 10 recipes.","Cucina 10 ricette."],s=>s.hist.length>=10],
+ ["twenty",'trophy',["Konyhai legenda","Kitchen legend","Leggenda in cucina"],["Főzz 25 receptet.","Cook 25 recipes.","Cucina 25 ricette."],s=>s.hist.length>=25],
+ ["suti",'suti',["Első süti","First bake","Primo dolce"],["Süss valamit a sütik közül.","Bake something sweet.","Prepara un dolce."],s=>s.catN('suti')>=1],
+ ["reggeli",'reggeli',["Reggeli bajnok","Breakfast champ","Campione della colazione"],["Készíts 3 reggelit.","Make 3 breakfasts.","Prepara 3 colazioni."],s=>s.catN('reggeli')>=3],
+ ["pasta",'pasta',["Tésztamester","Pasta master","Maestro della pasta"],["Főzz 3 tésztát.","Cook 3 pasta dishes.","Cucina 3 primi di pasta."],s=>s.catN('pasta')>=3],
+ ["csirke",'csirke',["Csirkeszelídítő","Chicken tamer","Domatore di polli"],["Főzz 3 csirkés ételt.","Cook 3 chicken dishes.","Cucina 3 piatti di pollo."],s=>s.catN('csirke')>=3],
+ ["fozelek",'fozelek',["Zöld erő","Green power","Forza verde"],["Főzz egy főzeléket vagy levest.","Cook a veggie stew or soup.","Cucina una zuppa o verdure."],s=>s.catN('fozelek')>=1],
+ ["vilag",'vilag',["Világutazó","World traveller","Giramondo"],["Főzz 3 ételt a világ konyhájából.","Cook 3 world dishes.","Cucina 3 piatti dal mondo."],s=>s.catN('vilag')>=3],
+ ["street",'street',["Burgerépítő","Burger builder","Costruttore di burger"],["Készíts 2 burgert vagy gyrost.","Make 2 burgers or gyros.","Prepara 2 burger o gyros."],s=>s.catN('street')>=2],
+ ["allcat",'block',["Teljes térkép","Full map","Mappa completa"],["Főzz mind a 7 kategóriából.","Cook from all 7 categories.","Cucina da tutte e 7 le categorie."],s=>CATS.every(c=>s.catN(c[0])>=1)],
+ ["secret",'lock',["Titokfeltáró","Secret finder","Cercatore di segreti"],["Főzz meg egy titkos heti receptet.","Cook a secret weekly recipe.","Cucina una ricetta segreta."],s=>s.hist.some(id=>{const r=byId(id);return r&&r.w})],
+ ["lang",'wand',["Háromnyelvű","Trilingual","Trilingue"],["Használd az appot mindhárom nyelven.","Use the app in all three languages.","Usa l'app in tutte e tre le lingue."],s=>s.langs.length>=3],
+ ["skins",'scoot',["Világjáró","World hopper","Saltamondi"],["Próbáld ki mind az 5 világot.","Try all 5 worlds.","Prova tutti e 5 i mondi."],s=>s.skins.length>=5],
+ ["own",'plus',["Feltaláló","Inventor","Inventore"],["Írd meg az első saját receptedet.","Write your first own recipe.","Scrivi la tua prima ricetta."],s=>s.own.length>=1]];
 
 // ---------- Állapot ----------
 const st={lang:LS.get('lang','hu'),skin:LS.get('skin','block'),favs:LS.get('favs',[]),list:LS.get('list',[]),hist:LS.get('hist',[]),srv:LS.get('srv',{}),own:LS.get('own',[]),filt:LS.get('filt',{}),langs:LS.get('langs',['hu']),skins:LS.get('skins',['block']),badges:LS.get('badges',[])};
@@ -180,12 +181,12 @@ const ingName=k=>{const g=ING[k];return g?g[li()]:k};
 const rank=n=>{let r=RANKS[0],nx=RANKS[1];RANKS.forEach((k,i)=>{if(n>=k[0]){r=k;nx=RANKS[i+1]}});return [r,nx]};
 
 // ---------- Elemek ----------
-const icon=(r,px)=>spr(r.own?IC.sajat:IC[r.c],px||5);
+const icon=(r,px)=>ic(r.own?'sajat':r.c,px||5);
 function card(r,opt){opt=opt||{};
- if(locked(r))return `<div class="card lock"><div class="ic">${spr(S.LOCK,5)}</div><div class="t">${tx(T.lock)}</div><div class="m">${tx(T.opens)} ${fmtDate(unlockDate(r.w))}</div></div>`;
+ if(locked(r))return `<div class="card lock"><div class="ic">${ic('lock',5)}</div><div class="t">${tx(T.lock)}</div><div class="m">${tx(T.opens)} ${fmtDate(unlockDate(r.w))}</div></div>`;
  const fav=st.favs.includes(r.id);
- return `<button class="card" data-go="#/r/${esc(r.id)}" style="--c:${cat(r.c)[1]}">${opt.isNew?`<span class="new">${tx(T.newL)}</span>`:''}${fav?`<span class="fv">${spr(S.HEART,2)}</span>`:''}<div class="ic">${icon(r)}</div><div class="t">${esc(title(r))}</div><div class="m"><span>${r.m} ${tx(T.min)}</span>${r.o?`<span>${spr(S.OVEN,2)}</span>`:''}</div></button>`}
-const catChip=(c,on,attr)=>`<button class="chip${on?' on':''}" ${attr} style="--c:${c[1]}">${spr(c[0]==='sajat'?IC.sajat:IC[c[0]],3)}${esc(tx(c[2]))}</button>`;
+ return `<button class="card" data-go="#/r/${esc(r.id)}" style="--c:${cat(r.c)[1]}">${opt.isNew?`<span class="new">${tx(T.newL)}</span>`:''}${fav?`<span class="fv">${ic('heart',2)}</span>`:''}<div class="ic">${icon(r)}</div><div class="t">${esc(title(r))}</div><div class="m"><span>${r.m} ${tx(T.min)}</span>${r.o?`<span>${ic('oven',2)}</span>`:''}</div></button>`}
+const catChip=(c,on,attr)=>`<button class="chip${on?' on':''}" ${attr} style="--c:${c[1]}">${ic(c[0],3)}${esc(tx(c[2]))}</button>`;
 
 // ---------- Nézetek ----------
 function vHome(){
@@ -201,10 +202,10 @@ function vHome(){
  const row=a=>`<div class="row">${a.map(r=>card(r)).join('')}</div>`;
  return scene(st.skin,term)+`<div class="pad">
  <p class="hello">${g}, Sebi!</p>
- <button class="rank" data-go="#/jelvenyek">${spr(SKINS.find(s=>s.id===st.skin).ic,4)}<div style="flex:1"><b>${esc(tx(rk[1]))}</b> <small>${n} ${tx(T.cooked)}</small><div class="xp"><i style="width:${pc}%"></i></div></div>${spr(S.TROPHY,3)}</button>
+ <button class="rank" data-go="#/jelvenyek">${ic(SKI[st.skin],4)}<div style="flex:1"><b>${esc(tx(rk[1]))}</b> <small>${n} ${tx(T.cooked)}</small><div class="xp"><i style="width:${pc}%"></i></div></div>${ic('trophy',3)}</button>
  <div class="sec">${tx(T.world)}</div>
- <div class="worlds">${SKINS.map(k=>`<button class="world${k.id===st.skin?' on':''}" data-skin="${k.id}" style="--w:${k.col}">${spr(k.ic,3)}${tx(k.name)}</button>`).join('')}</div>
- <button class="big" data-act="dice">${spr(S.DICE,4)} ${tx(T.dice)}</button>
+ <div class="worlds">${SKINS.map(k=>`<button class="world${k.id===st.skin?' on':''}" data-skin="${k.id}" style="--w:${k.col}">${ic(SKI[k.id],3,k.id)}${tx(k.name)}</button>`).join('')}</div>
+ <button class="big" data-act="dice">${ic('dice',4)} ${tx(T.dice)}</button>
  ${wNew.length?`<div class="sec">${tx(T.weekNew)}</div><div class="cards">${wNew.map(r=>card(r,{isNew:1})).join('')}</div>`:''}
  ${wNext.length?`<div class="sec">${tx(T.weekSoon)}</div><div class="row">${wNext.map(r=>card(r)).join('')}</div>`:''}
  <div class="sec">${tx(T.cats)}</div><div class="chips">${CATS.map(c=>catChip(c,0,`data-go="#/receptek/${c[0]}"`)).join('')}</div>
@@ -214,7 +215,7 @@ function vHome(){
  ${favR.length?`<div class="sec">${tx(T.favs)}<a href="#/kedvencek">${tx(T.seeAll)}</a></div>${row(favR)}`:''}
  <div class="sec">${tx(T.mine)}</div>${st.own.length?row(st.own):''}
  <button class="btn" data-go="#/uj" style="width:100%;flex:none">${tx(T.newRec)}</button>
- <div class="quote">${spr(S.WAND,3)}<span>${tx(QUOTES[day%QUOTES.length])}</span></div>
+ <div class="quote">${ic('wand',3)}<span>${tx(QUOTES[day%QUOTES.length])}</span></div>
  <p style="text-align:center;margin-top:18px"><button class="link" data-act="install">${tx(T.help)}</button></p>
  </div>`}
 function randomRec(any){const a=all().filter(r=>!locked(r));return a[Math.floor(Math.random()*a.length)]}
@@ -236,7 +237,7 @@ function vRecipes(){const f=st.filt;const a=filtered();const lockedN=f.q||f.fav?
  const nf=(f.time?1:0)+(f.oven?1:0)+((f.ex||[]).length)+(f.fav?1:0);
  const opt=(k,v,label)=>`<button class="chip${f[k]===v?' on':''}" data-f="${k}" data-v="${v}">${label}</button>`;
  return `<div class="pad">
- <label class="search">${spr(["..KKK",".K...K","K.....K","K.....K","K.....K",".K...K","..KKKK","......KK",".......KK"],3)}<input id="q" type="search" placeholder="${tx(T.search)}" value="${esc(f.q||'')}" autocomplete="off"></label>
+ <label class="search">${ic('search',3)}<input id="q" type="search" placeholder="${tx(T.search)}" value="${esc(f.q||'')}" autocomplete="off"></label>
  <div class="chips" style="margin-top:10px"><button class="chip${!f.c?' on':''}" data-f="c" data-v="">${tx(T.all)}</button>${CATS.concat(st.own.length?[MINECAT]:[]).map(c=>catChip(c,f.c===c[0],`data-f="c" data-v="${c[0]}"`)).join('')}</div>
  <div class="tbar" style="margin-top:4px"><button class="fbtn${st.showF?' on':''}" data-act="togF">${tx(T.filters)}${nf?` (${nf})`:''}</button><span class="sp"></span>
  <select class="fbtn" id="sort" aria-label="${tx(T.sort)}"><option value="abc"${f.sort==='abc'||!f.sort?' selected':''}>${tx(T.sortAbc)}</option><option value="fast"${f.sort==='fast'?' selected':''}>${tx(T.sortFast)}</option><option value="easy"${f.sort==='easy'?' selected':''}>${tx(T.sortEasy)}</option></select></div>
@@ -244,7 +245,7 @@ function vRecipes(){const f=st.filt;const a=filtered();const lockedN=f.q||f.fav?
   <h3>${tx(T.time)}</h3><div class="chips wrap">${opt('time',undefined,tx(T.any))}${[15,30,60].map(m=>opt('time',m,`≤ ${m} ${tx(T.min)}`)).join('')}</div>
   <h3>${tx(T.ovenQ)}</h3><div class="chips wrap">${opt('oven',undefined,tx(T.any))}${opt('oven','y',tx(T.withOven))}${opt('oven','n',tx(T.withoutOven))}</div>
   <h3>${tx(T.excl)}</h3><div class="chips wrap">${EXCL.map(e=>`<button class="chip no${(f.ex||[]).includes(e[0])?' on':''}" data-ex="${e[0]}">${tx(e[1])}</button>`).join('')}</div>
-  <h3>${tx(T.only)}</h3><div class="chips wrap"><button class="chip${f.fav?' on':''}" data-act="onlyFav">${spr(S.HEART,2)} ${tx(T.favT)}</button></div>
+  <h3>${tx(T.only)}</h3><div class="chips wrap"><button class="chip${f.fav?' on':''}" data-act="onlyFav">${ic('heart',2)} ${tx(T.favT)}</button></div>
   <button class="link" data-act="resetF" style="margin-top:8px">${tx(T.reset)}</button></div>`:''}
  <p class="count">${tf(T.found,{n:a.length})}</p>
  ${a.length?`<div class="cards">${a.map(r=>card(r)).join('')}${lockedN.map(r=>card(r)).join('')}</div>`:`<p class="empty">${tx(T.noRes)}</p>`}
@@ -254,14 +255,14 @@ function vRecipe(id){const r=byId(id);if(!r||locked(r))return vNotFound();
  const k=st.srv[id]||r.n,mul=k/r.n;const onl=st.list.some(x=>x.rid===id);const fav=st.favs.includes(id);const c=cat(r.c);
  const ings=r.own?r.ing.map(x=>`<li><span>${esc(x)}</span></li>`).join(''):r.i.map(x=>{const g=ING[x[0]]||[];const note=g[4]?`<small>${esc(g[4][li()])}</small>`:'';return `<li><b>${x[1]?qty(x[1],x[2],mul):''}</b><span>${esc(ingName(x[0]))}${x[1]?'':` <i>(${tx(T.tasteQ)})</i>`}${note}</span></li>`}).join('');
  return `<div class="rhead" style="--c:${c[1]}">
- <div class="tbar"><button class="sq" data-act="back">‹ ${tx(T.back)}</button><span class="sp"></span><button class="sq" data-act="fav" data-id="${esc(id)}" aria-label="${tx(T.favT)}">${spr(fav?S.HEART:S.HEARTO,3)}</button></div>
+ <div class="tbar"><button class="sq" data-act="back">‹ ${tx(T.back)}</button><span class="sp"></span><button class="sq" data-act="fav" data-id="${esc(id)}" aria-label="${tx(T.favT)}">${ic(fav?'heart':'hearto',3)}</button></div>
  <h2>${esc(title(r))}</h2>${sub(r)?`<p>${esc(sub(r))}</p>`:''}
- <div class="facts"><span>${spr(S.CLOCK,2)} ${r.m} ${tx(T.min)}</span><span>${stepsOf(r).length} ${tx(T.steps)}</span><span>${spr(r.o?S.OVEN:S.NOOVEN,2)} ${r.o?tx(T.oven):tx(T.noovenS)}</span><span>${esc(tx(c[2]))}</span></div></div>
+ <div class="facts"><span>${ic('clock',2)} ${r.m} ${tx(T.min)}</span><span>${stepsOf(r).length} ${tx(T.steps)}</span><span>${ic(r.o?'oven':'nooven',2)} ${r.o?tx(T.oven):tx(T.noovenS)}</span><span>${esc(tx(c[2]))}</span></div></div>
  <div class="pad">
  ${r.own?'':`<div class="srv"><button data-srv="-1" aria-label="-">−</button><b>${k} ${tx(T.srv)}</b><button data-srv="1" aria-label="+">+</button></div>`}
  <div class="sec" style="margin-top:8px">${tx(T.ing)}</div><ul class="ing">${ings}</ul>
  <div class="sec">${tx(T.stepsT)}</div><ol class="steps">${stepsOf(r).map(s=>`<li>${esc(stepTxt(s))}</li>`).join('')}</ol>
- ${tip(r)?`<div class="tip">${spr(S.WAND,3)}<span>${esc(tip(r))}</span></div>`:''}
+ ${tip(r)?`<div class="tip">${ic('wand',3)}<span>${esc(tip(r))}</span></div>`:''}
  <div class="btns"><button class="btn go" data-go="#/f/${esc(id)}" style="flex-basis:100%">${tx(T.cookMode)}</button>
  <button class="btn" data-act="toList" data-id="${esc(id)}">${onl?tx(T.onList):tx(T.toList)}</button>
  <button class="btn" data-act="print">${tx(T.print)}</button><button class="btn" data-act="share" data-id="${esc(id)}">${tx(T.share)}</button>
@@ -272,7 +273,7 @@ function vRecipe(id){const r=byId(id);if(!r||locked(r))return vNotFound();
 let cook=null;
 function vCook(id){const r=byId(id);if(!r||locked(r))return vNotFound();cook=cook&&cook.id===id?cook:{id,i:0,done:null};
  const ps=stepsOf(r);
- if(cook.done)return `<div class="cook"><div class="in"><div class="done">${spr(SKINS.find(s=>s.id===st.skin).hero,6)}<h2>${tx(T.win)}</h2>${cook.done.map(x=>`<div class="bdg">${x}</div>`).join('')}</div><div class="btns"><button class="btn go" data-act="cookEnd">${tx(T.back)}</button></div></div></div>`;
+ if(cook.done)return `<div class="cook"><div class="in"><div class="done">${hero(st.skin)}<h2>${tx(T.win)}</h2>${cook.done.map(x=>`<div class="bdg">${x}</div>`).join('')}</div><div class="btns"><button class="btn go" data-act="cookEnd">${tx(T.back)}</button></div></div></div>`;
  const s=ps[cook.i],tm=timerOf(s);const running=timer&&timer.rid===id&&timer.step===cook.i;
  return `<div class="cook"><div class="in"><div class="tbar"><button class="sq" data-act="cookExit">✕</button><span class="sp"></span><b style="font-family:var(--hf)">${esc(title(r))}</b></div>
  <div class="n">${tx(T.step)} ${cook.i+1} / ${ps.length}</div><div class="dots">${ps.map((x,j)=>`<i class="${j<=cook.i?'on':''}"></i>`).join('')}</div>
@@ -290,7 +291,7 @@ function vFavs(){const a=st.favs.map(byId).filter(Boolean);return `<div class="p
 
 function vBadges(){const n=st.hist.length;const got=BADGES.filter(b=>b[4](st));
  return `<div class="pad"><div class="tbar"><button class="fbtn" data-act="back">‹ ${tx(T.back)}</button></div><h2 style="font-size:26px;margin-top:12px">${tx(T.badges)}</h2><p class="count">${tf(T.myStats,{c:n,b:got.length})}</p>
- <div class="badges">${BADGES.map(b=>`<div class="badge${b[4](st)?'':' off'}">${spr(b[1],4)}<div><b>${tx(b[2])}</b><small>${tx(b[3])}</small></div></div>`).join('')}</div>
+ <div class="badges">${BADGES.map(b=>`<div class="badge${b[4](st)?'':' off'}">${ic(b[1],4)}<div><b>${tx(b[2])}</b><small>${tx(b[3])}</small></div></div>`).join('')}</div>
  <div class="sec">${tx(T.ranksT)}</div><ul class="ranks">${RANKS.map(r=>`<li class="${n>=r[0]?'on':''}"><span>${tx(r[1])}</span><span>${r[0]}+</span></li>`).join('')}</ul></div>`}
 
 function vForm(id){const r=id?byId(id):null;if(id&&(!r||!r.own))return vNotFound();
@@ -305,7 +306,7 @@ function vForm(id){const r=id?byId(id):null;if(id&&(!r||!r.own))return vNotFound
  <label for="f_p">${tx(T.fSteps)}</label><textarea id="f_p">${esc(v.p.join('\n'))}</textarea><small>${tx(T.fStepsHelp)}</small>
  <label for="f_tip">${tx(T.fTip)}</label><input id="f_tip" value="${esc(v.tip)}">
  <div class="btns"><button class="btn go" type="submit">${tx(T.save)}</button></div></form></div>`}
-const vNotFound=()=>`<div class="pad"><p class="empty">404 · ${spr(S.BLOCK,4)}</p><button class="btn" data-go="#/">${tx(T.back)}</button></div>`;
+const vNotFound=()=>`<div class="pad"><p class="empty">404 · ${ic('block',4)}</p><button class="btn" data-go="#/">${tx(T.back)}</button></div>`;
 
 // ---------- Útvonalak és rajzolás ----------
 let view='';
@@ -323,9 +324,9 @@ function render(keepScroll){
  document.documentElement.lang=st.lang;document.body.dataset.skin=st.skin;
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.body).getPropertyValue('--paper').trim()||'#fffdf7';
  const sy=window.scrollY;const [v,html]=route();const changed=v!==view;view=v;
- $('top').innerHTML=`<button class="logo" data-go="#/">${spr(SKINS.find(s=>s.id===st.skin).ic,3)} SebiCraft</button><div class="langs">${LANGS.map(l=>`<button data-lang="${l}" class="${l===st.lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
+ $('top').innerHTML=`<button class="logo" data-go="#/">${ic(SKI[st.skin],3)} SebiCraft</button><div class="langs">${LANGS.map(l=>`<button data-lang="${l}" class="${l===st.lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
  const tabIx={home:0,recipes:1,recipe:1,cook:1,form:0,badges:0,list:2,favs:3}[v];const open=st.list.filter(x=>!x.x).length;
- $('tabs').innerHTML='<div>'+[[S.BLOCK,'#/'],[IC.pasta,'#/receptek'],[S.LIST,'#/lista'],[S.HEART,'#/kedvencek']].map((t,i)=>`<button data-go="${t[1]}" class="${i===tabIx?'on':''}">${spr(t[0],3)}${tx(T.tabs)[i]}${i===2&&open?`<span class="cnt">${open}</span>`:''}</button>`).join('')+'</div>';
+ $('tabs').innerHTML='<div>'+[['home','#/'],['recipes','#/receptek'],['list','#/lista'],['heart','#/kedvencek']].map((t,i)=>`<button data-go="${t[1]}" class="${i===tabIx?'on':''}">${ic(t[0],3)}${tx(T.tabs)[i]}${i===2&&open?`<span class="cnt">${open}</span>`:''}</button>`).join('')+'</div>';
  $('view').innerHTML=html;
  if(v==='recipe')drawQR();
  if(!keepScroll&&changed)window.scrollTo(0,0);else window.scrollTo(0,sy);
@@ -357,7 +358,7 @@ function addToList(id){const r=byId(id);if(!r)return;const k=st.srv[id]||r.n,mul
  else r.i.forEach(([key,q,u])=>{const ex=st.list.find(x=>x.k===key&&x.u===u&&!x.x);if(ex){ex.q=(ex.q||0)+q*mul;if(!ex.rids.includes(id))ex.rids.push(id)}else st.list.push({k:key,q:q*mul,u,rid:id,rids:[id],x:false})});
  save('list');toast(tx(T.added))}
 function install(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><h2>${tx(T.instT)}</h2>${spr(S.RIDER,4)}<ol><li>${tx(T.instSafari)}</li><li>${tx(T.instSafari2)}</li><li>${tx(T.instSafari3)}</li></ol><p>${tx(T.instChrome)}</p><p><b>${tx(T.offline)}</b></p>${deferred?`<button class="btn go" id="instBtn" style="width:100%;margin-bottom:10px">${tx(T.instAndroid)}</button>`:''}<button class="btn" id="instOk" style="width:100%">${tx(T.instOk)}</button></div>`;
+ const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><h2>${tx(T.instT)}</h2>${hero(st.skin)}<ol><li>${tx(T.instSafari)}</li><li>${tx(T.instSafari2)}</li><li>${tx(T.instSafari3)}</li></ol><p>${tx(T.instChrome)}</p><p><b>${tx(T.offline)}</b></p>${deferred?`<button class="btn go" id="instBtn" style="width:100%;margin-bottom:10px">${tx(T.instAndroid)}</button>`:''}<button class="btn" id="instOk" style="width:100%">${tx(T.instOk)}</button></div>`;
  document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target.id==='instOk'||e.target===m){m.remove();LS.set('intro',1)}if(e.target.id==='instBtn'&&deferred){deferred.prompt();deferred=null;m.remove();LS.set('intro',1)}})}
 function confirmDel(id){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><h2>${tx(T.delQ)}</h2><div class="btns"><button class="btn warn" id="dy">${tx(T.yes)}</button><button class="btn" id="dn">${tx(T.no)}</button></div></div>`;document.body.appendChild(m);
  m.addEventListener('click',e=>{if(e.target.id==='dy'){st.own=st.own.filter(r=>r.id!==id);st.favs=st.favs.filter(x=>x!==id);save('own','favs');m.remove();location.hash='#/'}else if(e.target.id==='dn'||e.target===m)m.remove()})}
