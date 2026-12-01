@@ -324,7 +324,7 @@ function render(keepScroll){
  document.documentElement.lang=st.lang;document.body.dataset.skin=st.skin;
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.body).getPropertyValue('--paper').trim()||'#fffdf7';
  const sy=window.scrollY;const [v,html]=route();const changed=v!==view;view=v;
- $('top').innerHTML=`<button class="logo" data-go="#/">${ic(SKI[st.skin],3)} SebiCraft</button><div class="langs">${LANGS.map(l=>`<button data-lang="${l}" class="${l===st.lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
+ $('top').innerHTML=`<button class="logo" data-go="#/">${ic(SKI[st.skin],3)}<span class="lname">SebiCraft <small>Kitchen</small></span></button><div class="langs">${LANGS.map(l=>`<button data-lang="${l}" class="${l===st.lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
  const tabIx={home:0,recipes:1,recipe:1,cook:1,form:0,badges:0,list:2,favs:3}[v];const open=st.list.filter(x=>!x.x).length;
  $('tabs').innerHTML='<div>'+[['home','#/'],['recipes','#/receptek'],['list','#/lista'],['heart','#/kedvencek']].map((t,i)=>`<button data-go="${t[1]}" class="${i===tabIx?'on':''}">${ic(t[0],3)}${tx(T.tabs)[i]}${i===2&&open?`<span class="cnt">${open}</span>`:''}</button>`).join('')+'</div>';
  $('view').innerHTML=html;
